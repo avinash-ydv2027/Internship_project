@@ -1,0 +1,114 @@
+{
+  "diabetes": {
+    "name": "EndoPredict (Diabetes Prediction)",
+    "records": 100000,
+    "train_records": 80000,
+    "test_records": 20000,
+    "positive_rate": 8.5,
+    "n_estimators": 100,
+    "max_depth": 12,
+    "accuracy": 90.83,
+    "roc_auc": 97.61,
+    "positive_recall": 90.35,
+    "confusion_matrix": [
+      [
+        16631,
+        1669
+      ],
+      [
+        164,
+        1536
+      ]
+    ],
+    "top_features": [
+      {
+        "feature": "HbA1c_level",
+        "importance": 0.3947
+      },
+      {
+        "feature": "blood_glucose_level",
+        "importance": 0.2888
+      },
+      {
+        "feature": "age",
+        "importance": 0.155
+      },
+      {
+        "feature": "bmi",
+        "importance": 0.0814
+      },
+      {
+        "feature": "hypertension",
+        "importance": 0.0324
+      },
+      {
+        "feature": "heart_disease",
+        "importance": 0.0196
+      },
+      {
+        "feature": "smoking_history_No Info",
+        "importance": 0.0149
+      },
+      {
+        "feature": "smoking_history_former",
+        "importance": 0.0057
+      }
+    ]
+  },
+  "credit": {
+    "name": "CrediRisk AI (Credit Risk Prediction)",
+    "records": 1000,
+    "train_records": 800,
+    "test_records": 200,
+    "good_credit_rate": 70.0,
+    "n_estimators": 150,
+    "max_depth": 10,
+    "accuracy": 71.0,
+    "roc_auc": 76.65,
+    "positive_recall": 72.14,
+    "confusion_matrix": [
+      [
+        41,
+        19
+      ],
+      [
+        39,
+        101
+      ]
+    ],
+    "top_features": [
+      {
+        "feature": "Credit amount",
+        "importance": 0.1692
+      },
+      {
+        "feature": "Duration",
+        "importance": 0.1423
+      },
+      {
+        "feature": "Age",
+        "importance": 0.1403
+      },
+      {
+        "feature": "Checking account_unknown",
+        "importance": 0.1101
+      },
+      {
+        "feature": "Checking account_little",
+        "importance": 0.0564
+      },
+      {
+        "feature": "Job",
+        "importance": 0.0445
+      },
+      {
+        "feature": "Checking account_moderate",
+        "importance": 0.0308
+      },
+      {
+        "feature": "Saving accounts_little",
+        "importance": 0.0285
+      }
+    ]
+  }
+}

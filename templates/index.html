@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EndoPredict &amp; CrediRisk AI — ML Internship Project</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <span class="badge">CodeAlpha ML Internship Evaluation</span>
+        <h1>EndoPredict &amp; CrediRisk AI</h1>
+        <p class="subtitle">Supervised Random Forest pipelines for Healthcare &amp; Finance binary classification</p>
+      </div>
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="diabetes" type="button">EndoPredict (Diabetes)</button>
+        <button class="tab-btn" data-tab="credit" type="button">CrediRisk AI (Credit)</button>
+      </div>
+    </header>
+
+    <!-- EndoPredict Panel -->
+    <section id="panel-diabetes" class="panel active">
+      <div class="card">
+        <h2>Patient Health Assessment</h2>
+        <p class="card-desc">Enter clinical and demographic attributes to classify diabetes status.</p>
+
+        <div class="presets">
+          <button type="button" class="preset-btn" onclick="fillDiabetesLow()">Load Low-Risk Sample</button>
+          <button type="button" class="preset-btn" onclick="fillDiabetesHigh()">Load High-Risk Sample</button>
+        </div>
+
+        <form id="diabetes-form">
+          <div class="form-grid">
+            <div class="field">
+              <label for="d-age">Age (years)</label>
+              <input id="d-age" name="age" type="number" step="0.1" min="0" max="120" value="42" required />
+            </div>
+            <div class="field">
+              <label for="d-gender">Gender</label>
+              <select id="d-gender" name="gender">
+                <option value="Female">Female</option>
+                <option value="Male">Male</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="d-bmi">BMI</label>
+              <input id="d-bmi" name="bmi" type="number" step="0.1" min="10" max="80" value="26.5" required />
+            </div>
+            <div class="field">
+              <label for="d-hba1c">HbA1c Level (%)</label>
+              <input id="d-hba1c" name="HbA1c_level" type="number" step="0.1" min="3" max="15" value="5.7" required />
+            </div>
+            <div class="field">
+              <label for="d-glucose">Blood Glucose Level (mg/dL)</label>
+              <input id="d-glucose" name="blood_glucose_level" type="number" step="1" min="50" max="400" value="110" required />
+            </div>
+            <div class="field">
+              <label for="d-smoking">Smoking History</label>
+              <select id="d-smoking" name="smoking_history">
+                <option value="never">never</option>
+                <option value="No Info">No Info</option>
+                <option value="former">former</option>
+                <option value="current">current</option>
+                <option value="ever">ever</option>
+                <option value="not current">not current</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="d-hyper">Hypertension</label>
+              <select id="d-hyper" name="hypertension">
+                <option value="0">No (0)</option>
+                <option value="1">Yes (1)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="d-heart">Heart Disease</label>
+              <select id="d-heart" name="heart_disease">
+                <option value="0">No (0)</option>
+                <option value="1">Yes (1)</option>
+              </select>
+            </div>
+          </div>
+          <button class="submit-btn" type="submit">Predict Diabetes Status</button>
+        </form>
+
+        <div id="diabetes-result" class="result-box"></div>
+      </div>
+
+      <aside class="card">
+        <h2>EndoPredict Model Metrics</h2>
+        <p class="card-desc">Evaluated on stratified 80:20 held-out test set ({{ metrics.diabetes.test_records }} records).</p>
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-val">{{ metrics.diabetes.accuracy }}%</div>
+            <div class="kpi-lbl">Accuracy</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-val">{{ metrics.diabetes.roc_auc }}%</div>
+            <div class="kpi-lbl">ROC-AUC</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-val">{{ metrics.diabetes.positive_recall }}%</div>
+            <div class="kpi-lbl">Diabetes Recall</div>
+          </div>
+        </div>
+
+        <h3 style="font-size: 0.95rem;">Top Feature Importances</h3>
+        <div class="feat-list">
+          {% for f in metrics.diabetes.top_features[:6] %}
+          <div class="feat-row">
+            <div class="feat-head">
+              <span>{{ f.feature }}</span>
+              <span>{{ (f.importance * 100) | round(1) }}%</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width: {{ [f.importance * 220, 100] | min }}%"></div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div class="model-meta">
+          Random Forest ({{ metrics.diabetes.n_estimators }} trees, max_depth={{ metrics.diabetes.max_depth }}, balanced class weights) &bull; {{ metrics.diabetes.records }} total records.
+        </div>
+      </aside>
+    </section>
+
+    <!-- CrediRisk AI Panel -->
+    <section id="panel-credit" class="panel">
+      <div class="card">
+        <h2>Loan Applicant Assessment</h2>
+        <p class="card-desc">Enter applicant financial and loan details to classify credit risk.</p>
+
+        <div class="presets">
+          <button type="button" class="preset-btn" onclick="fillCreditGood()">Load Good-Credit Sample</button>
+          <button type="button" class="preset-btn" onclick="fillCreditBad()">Load High-Risk Sample</button>
+        </div>
+
+        <form id="credit-form">
+          <div class="form-grid">
+            <div class="field">
+              <label for="c-age">Age (years)</label>
+              <input id="c-age" name="Age" type="number" min="18" max="100" value="35" required />
+            </div>
+            <div class="field">
+              <label for="c-sex">Sex</label>
+              <select id="c-sex" name="Sex">
+                <option value="male">male</option>
+                <option value="female">female</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="c-amount">Credit Amount (DM)</label>
+              <input id="c-amount" name="Credit amount" type="number" min="100" max="50000" value="2500" required />
+            </div>
+            <div class="field">
+              <label for="c-duration">Duration (months)</label>
+              <input id="c-duration" name="Duration" type="number" min="4" max="72" value="18" required />
+            </div>
+            <div class="field">
+              <label for="c-job">Job Skill Level</label>
+              <select id="c-job" name="Job">
+                <option value="2">2 - Skilled</option>
+                <option value="1">1 - Unskilled &amp; resident</option>
+                <option value="3">3 - Highly skilled</option>
+                <option value="0">0 - Unskilled &amp; non-resident</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="c-housing">Housing</label>
+              <select id="c-housing" name="Housing">
+                <option value="own">own</option>
+                <option value="rent">rent</option>
+                <option value="free">free</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="c-saving">Saving Accounts</label>
+              <select id="c-saving" name="Saving accounts">
+                <option value="moderate">moderate</option>
+                <option value="little">little</option>
+                <option value="quite rich">quite rich</option>
+                <option value="rich">rich</option>
+                <option value="unknown">unknown / none</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="c-checking">Checking Account</label>
+              <select id="c-checking" name="Checking account">
+                <option value="moderate">moderate</option>
+                <option value="little">little</option>
+                <option value="rich">rich</option>
+                <option value="unknown">unknown / none</option>
+              </select>
+            </div>
+            <div class="field" style="grid-column: 1 / -1;">
+              <label for="c-purpose">Loan Purpose</label>
+              <select id="c-purpose" name="Purpose">
+                <option value="radio/TV">radio/TV</option>
+                <option value="car">car</option>
+                <option value="furniture/equipment">furniture/equipment</option>
+                <option value="business">business</option>
+                <option value="education">education</option>
+                <option value="repairs">repairs</option>
+                <option value="domestic appliances">domestic appliances</option>
+                <option value="vacation/others">vacation/others</option>
+              </select>
+            </div>
+          </div>
+          <button class="submit-btn" type="submit">Predict Credit Risk</button>
+        </form>
+
+        <div id="credit-result" class="result-box"></div>
+      </div>
+
+      <aside class="card">
+        <h2>CrediRisk AI Model Metrics</h2>
+        <p class="card-desc">Evaluated on stratified 80:20 held-out test set ({{ metrics.credit.test_records }} records).</p>
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-val">{{ metrics.credit.accuracy }}%</div>
+            <div class="kpi-lbl">Accuracy</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-val">{{ metrics.credit.roc_auc }}%</div>
+            <div class="kpi-lbl">ROC-AUC</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-val">{{ metrics.credit.positive_recall }}%</div>
+            <div class="kpi-lbl">Good-Credit Recall</div>
+          </div>
+        </div>
+
+        <h3 style="font-size: 0.95rem;">Top Feature Importances</h3>
+        <div class="feat-list">
+          {% for f in metrics.credit.top_features[:6] %}
+          <div class="feat-row">
+            <div class="feat-head">
+              <span>{{ f.feature }}</span>
+              <span>{{ (f.importance * 100) | round(1) }}%</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width: {{ [f.importance * 350, 100] | min }}%"></div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div class="model-meta">
+          Random Forest ({{ metrics.credit.n_estimators }} trees, max_depth={{ metrics.credit.max_depth }}, balanced class weights) &bull; {{ metrics.credit.records }} total records ({{ metrics.credit.good_credit_rate }}% good credit).
+        </div>
+      </aside>
+    </section>
+  </div>
+
+  <script>
+    const tabBtns = document.querySelectorAll(".tab-btn");
+    const panels = {
+      diabetes: document.getElementById("panel-diabetes"),
+      credit: document.getElementById("panel-credit"),
+    };
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        tabBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        Object.values(panels).forEach((p) => p.classList.remove("active"));
+        panels[btn.dataset.tab].classList.add("active");
+      });
+    });
+
+    function fillDiabetesLow() {
+      document.getElementById("d-age").value = 28;
+      document.getElementById("d-gender").value = "Female";
+      document.getElementById("d-bmi").value = 22.4;
+      document.getElementById("d-hba1c").value = 4.9;
+      document.getElementById("d-glucose").value = 90;
+      document.getElementById("d-smoking").value = "never";
+      document.getElementById("d-hyper").value = "0";
+      document.getElementById("d-heart").value = "0";
+    }
+
+    function fillDiabetesHigh() {
+      document.getElementById("d-age").value = 64;
+      document.getElementById("d-gender").value = "Male";
+      document.getElementById("d-bmi").value = 34.8;
+      document.getElementById("d-hba1c").value = 8.2;
+      document.getElementById("d-glucose").value = 240;
+      document.getElementById("d-smoking").value = "former";
+      document.getElementById("d-hyper").value = "1";
+      document.getElementById("d-heart").value = "1";
+    }
+
+    function fillCreditGood() {
+      document.getElementById("c-age").value = 45;
+      document.getElementById("c-sex").value = "male";
+      document.getElementById("c-amount").value = 1400;
+      document.getElementById("c-duration").value = 12;
+      document.getElementById("c-job").value = "2";
+      document.getElementById("c-housing").value = "own";
+      document.getElementById("c-saving").value = "quite rich";
+      document.getElementById("c-checking").value = "unknown";
+      document.getElementById("c-purpose").value = "radio/TV";
+    }
+
+    function fillCreditBad() {
+      document.getElementById("c-age").value = 22;
+      document.getElementById("c-sex").value = "female";
+      document.getElementById("c-amount").value = 8500;
+      document.getElementById("c-duration").value = 48;
+      document.getElementById("c-job").value = "1";
+      document.getElementById("c-housing").value = "rent";
+      document.getElementById("c-saving").value = "little";
+      document.getElementById("c-checking").value = "little";
+      document.getElementById("c-purpose").value = "business";
+    }
+
+    async function handlePredict(formId, endpoint, resultId, renderFn) {
+      const form = document.getElementById(formId);
+      const box = document.getElementById(resultId);
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const payload = Object.fromEntries(new FormData(form).entries());
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        box.classList.remove("low-risk", "high-risk");
+        if (!res.ok) {
+          box.classList.add("show", "high-risk");
+          box.innerHTML = `<div class="result-title">Error</div><div class="result-meta">${data.error}</div>`;
+          return;
+        }
+        box.classList.add("show", data.risk_level === "Low Risk" ? "low-risk" : "high-risk");
+        box.innerHTML = renderFn(data);
+      });
+    }
+
+    handlePredict("diabetes-form", "/predict/diabetes", "diabetes-result", (d) => `
+      <div class="result-title">Prediction: ${d.label} (${d.risk_level})</div>
+      <div class="result-meta">Model confidence: <strong>${d.confidence}%</strong> &bull; Diabetes probability: ${d.probability_diabetic}%</div>
+    `);
+
+    handlePredict("credit-form", "/predict/credit", "credit-result", (d) => `
+      <div class="result-title">Prediction: ${d.label} (${d.risk_level})</div>
+      <div class="result-meta">Model confidence: <strong>${d.confidence}%</strong> &bull; Good-credit probability: ${d.probability_good}%</div>
+    `);
+  </script>
+</body>
+</html>
